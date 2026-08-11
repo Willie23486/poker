@@ -1,0 +1,30 @@
+[
+  {
+    "name": "Pocket aces first in",
+    "source": "Fundamental preflop sanity check",
+    "equity": [0.72, 0.95],
+    "actions": ["Raise"],
+    "state": {"street":"Preflop","hero":"UTG","villain":"BB","heroStack":100,"villainStack":100,"stack":100,"pot":1.5,"bet":0,"players":2,"potType":"unopened","opponentStyle":"standard","gameType":"cash","icmPressure":"none","rake":0,"ante":0,"actions":[],"customRange":[],"hand":["As","Ah"],"board":[]}
+  },
+  {
+    "name": "Seven-deuce first in",
+    "source": "Fundamental preflop sanity check",
+    "equity": [0.15, 0.55],
+    "actions": ["Fold"],
+    "state": {"street":"Preflop","hero":"BTN","villain":"BB","heroStack":100,"villainStack":100,"stack":100,"pot":1.5,"bet":0,"players":2,"potType":"unopened","opponentStyle":"standard","gameType":"cash","icmPressure":"none","rake":0,"ante":0,"actions":[],"customRange":[],"hand":["7s","2h"],"board":[]}
+  },
+  {
+    "name": "Top set on a dry flop",
+    "source": "Made-hand directional sanity check",
+    "equity": [0.72, 1.0],
+    "actions": ["Bet"],
+    "state": {"street":"Flop","hero":"CO","villain":"BB","heroStack":96,"villainStack":96,"stack":96,"pot":7,"bet":0,"players":2,"potType":"singleRaised","opponentStyle":"standard","gameType":"cash","icmPressure":"none","rake":0,"ante":0,"actions":[],"customRange":[],"hand":["Qh","Qs"],"board":["Qd","7c","2s"]}
+  },
+  {
+    "name": "Ace high facing a river pot bet",
+    "source": "Pot-odds directional sanity check",
+    "equity": [0.0, 0.38],
+    "actions": ["Fold"],
+    "state": {"street":"River","hero":"BB","villain":"BTN","heroStack":50,"villainStack":50,"stack":50,"pot":10,"bet":10,"players":2,"potType":"singleRaised","opponentStyle":"tight","gameType":"cash","icmPressure":"none","rake":0,"ante":0,"actions":[{"street":"River","actor":"hero","type":"check","amount":0},{"street":"River","actor":"villain","type":"bet","amount":10}],"customRange":[],"hand":["As","Kd"],"board":["Qc","Jd","7h","3s","2c"]}
+  }
+]

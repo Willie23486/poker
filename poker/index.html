@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0d0c" />
+  <title>WilliesLabs — Poker Decision Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20260811-14" />
+  <link rel="stylesheet" href="basic.css?v=20260811-14" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">W</span><span>WilliesLabs</span></div>
+      <nav>
+        <button class="nav-item active" data-view="solver"><span>⌁</span>Decision lab</button>
+        <button class="nav-item" data-view="ranges"><span>▦</span>Range explorer</button>
+        <button class="nav-item" data-view="history"><span>◴</span>Saved spots</button>
+        <button class="nav-item" data-view="training"><span>◎</span>Training mode</button>
+      </nav>
+      <div class="side-note">
+        <span class="pulse"></span>
+        <div><strong>Local engine</strong><small>Runs entirely in your browser</small></div>
+      </div>
+      <button class="new-analysis" id="resetBtn">＋ New analysis</button>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">NO-LIMIT HOLD’EM</p>
+          <h1>What should you do?</h1>
+        </div>
+        <div class="top-actions">
+          <button class="ghost-btn" id="shareBtn">Copy summary</button>
+          <button class="avatar">WR</button>
+        </div>
+      </header>
+
+      <section id="solverView" class="view active">
+        <div class="workspace-grid">
+          <section class="panel setup-panel">
+            <div class="panel-heading">
+              <div><p class="step">STEP 1</p><h2>Enter your cards</h2><p class="heading-help">Choose the round, add the cards, and get a simple answer.</p></div>
+              <div class="heading-actions"><button class="text-btn" id="randomBtn">Try an example</button><button type="button" class="text-btn" id="importHistoryBtn">Paste hand history</button></div>
+            </div>
+
+            <div class="street-picker" aria-label="Select betting street">
+              <span class="street-label">Which round are you on?</span>
+              <div class="street-tabs" id="streetTabs">
+                <button type="button" data-street="Preflop">Preflop</button>
+                <button type="button" data-street="Flop" class="active">Flop <small>3 cards</small></button>
+                <button type="button" data-street="Turn">Turn <small>4 cards</small></button>
+                <button type="button" data-street="River">River <small>5 cards</small></button>
+              </div>
+            </div>
+
+            <select id="street" class="hidden-select" aria-hidden="true"><option>Preflop</option><option selected>Flop</option><option>Turn</option><option>River</option></select>
+
+            <div class="cards-section hero-section">
+              <div class="section-label"><span>Your two cards</span><small>Click a box to choose a card</small></div>
+              <div class="card-inputs" id="heroCards">
+                <input maxlength="2" readonly placeholder="＋" aria-label="Choose first hole card"><input maxlength="2" readonly placeholder="＋" aria-label="Choose second hole card">
+              </div>
+            </div>
+            <div class="cards-section" id="boardSection">
+              <div class="section-label"><span>Cards on the table</span><small id="boardHint">3 cards required on flop</small></div>
+              <div class="card-inputs board" id="boardCards">
+                <input maxlength="2" readonly placeholder="＋" aria-label="Choose first flop card"><input maxlength="2" readonly placeholder="＋" aria-label="Choose second flop card"><input maxlength="2" readonly placeholder="＋" aria-label="Choose third flop card"><input maxlength="2" readonly placeholder="＋" aria-label="Choose turn card"><input maxlength="2" readonly placeholder="＋" aria-label="Choose river card">
+              </div>
+            </div>
+            <section class="game-options">
+              <div class="options-heading"><span>Game options</span><small>Enter the numbers from the current hand</small></div>
+              <div class="options-grid">
+                <label>Pot size<div class="input-unit"><input id="pot" type="number" min="0.5" step="1" value="5"></div><small>Arrows change it by 1</small></label>
+                <label>Bet you are facing<div class="input-unit"><input id="bet" type="number" min="0" step="0.5" value="5"></div><small>Enter 0 when checked to you</small></label>
+                <label>Your stack<div class="input-unit"><input id="heroStack" type="number" min="1" max="10000" step="1" value="30"></div><small>Remaining before this decision</small></label>
+                <label>Opponent stack<div class="input-unit"><input id="villainStack" type="number" min="1" max="10000" step="1" value="30"></div><small>Effective stack: <b id="effectiveStack">30</b></small></label>
+                <label>Players still in hand<select id="players"><option value="2" selected>2 · heads-up</option><option value="3">3 players</option><option value="4">4 players</option><option value="5">5 players</option></select></label>
+                <label>Your position<select id="heroPos"><option>BTN</option><option>SB</option><option>BB</option><option>UTG</option><option>UTG+1</option><option>UTG+2</option><option>UTG+3</option><option>LJ</option><option>HJ</option><option selected>CO</option></select></label>
+                <label>Opponent position<select id="villainPos"><option>BTN</option><option>SB</option><option selected>BB</option><option>UTG</option><option>UTG+1</option><option>UTG+2</option><option>UTG+3</option><option>LJ</option><option>HJ</option><option>CO</option></select></label>
+              </div>
+              <details class="advanced-settings">
+                <summary><span class="advanced-title">Range and game assumptions<small>These materially change the estimate</small></span><span class="advanced-toggle"><i class="when-closed">Show</i><i class="when-open">Hide</i><b>⌄</b></span></summary>
+                <div class="form-grid">
+                  <label>Prior action / pot type<select id="potType"><option value="unopened">Unopened</option><option value="limped">Limped pot</option><option value="singleRaised" selected>Single-raised pot</option><option value="threeBet">3-bet pot</option><option value="fourBet">4-bet pot</option></select></label>
+                  <label>Opponent range<select id="opponentStyle"><option value="tight">Tight</option><option value="standard" selected>Standard</option><option value="loose">Loose</option><option value="random">Any two cards</option></select></label>
+                  <div class="range-editor-launch"><span>Exact range</span><button type="button" id="rangeEditorBtn">Edit 13×13 range</button><small id="customRangeSummary">Using the selected preset</small></div>
+                  <label>Game<select id="gameType"><option value="cash" selected>Cash game</option><option value="tournament">Tournament</option></select></label>
+                  <label>ICM pressure<select id="icmPressure"><option value="none" selected>None / early stage</option><option value="medium">Medium</option><option value="high">High / final table</option></select><small>Adjusts tournament action weights</small></label>
+                  <label>Rake %<input id="rake" type="number" min="0" max="10" step="0.5" value="0"><small>Applied to call EV in cash games</small></label>
+                  <label>Ante per player<input id="ante" type="number" min="0" step="0.1" value="0"><small>Widens the preflop first-in model</small></label>
+                </div>
+              </details>
+            </section>
+            <div class="validation" id="validation"></div>
+            <button class="analyze-btn" id="analyzeBtn"><span>Tell me the best move</span><span>→</span></button>
+          </section>
+
+          <section class="result-stack">
+            <div class="panel result-panel" id="resultPanel">
+              <div class="empty-state" id="emptyState">
+                <div class="orbit"><span>♠</span></div>
+                <h2>Your best move appears here</h2>
+                <p>Enter your cards, the pot, and any bet you must call.</p>
+              </div>
+              <div class="result-content hidden" id="resultContent">
+                <div class="result-topline"><p class="step">STEP 2 · RECOMMENDATION</p><span class="confidence" id="confidence">RANGE SIMULATION</span></div>
+                <div class="verdict-row">
+                  <div><p class="muted">Best move most often</p><h2 id="primaryAction">Bet 33%</h2><p id="verdictText">A bet is usually the strongest choice here.</p></div>
+                  <div class="score-ring"><strong id="score">82</strong><small>decision score</small></div>
+                </div>
+                <div class="frequency-list" id="frequencyList"></div>
+                <div class="sizing-box" id="sizingBox">
+                  <div><small>Suggested sizing</small><strong id="sizing">2.1</strong></div>
+                  <div><small>Chance needed to call</small><strong id="requiredEquity">—</strong></div>
+                  <div><small>Simulated showdown equity</small><strong id="equity">—</strong></div>
+                  <div><small>Call EV</small><strong id="callEv">—</strong></div>
+                  <div><small>Stack-to-pot ratio</small><strong id="spr">—</strong></div>
+                </div>
+                <p class="model-note" id="modelNote"></p>
+                <button type="button" class="compare-btn" id="compareBtn">Compare ranges and bet sizes</button>
+              </div>
+            </div>
+
+            <div class="panel insight-panel hidden" id="insightPanel">
+              <div class="panel-heading compact"><div><p class="step">WHY THIS LINE</p><h2>Decision factors</h2></div></div>
+              <div class="factor-grid" id="factorGrid"></div>
+              <div class="coach-note"><span>i</span><p id="coachText"></p></div>
+              <div class="explanation-list" id="explanationList"></div>
+            </div>
+            <div class="panel comparison-panel hidden" id="comparisonPanel">
+              <div class="panel-heading compact"><div><p class="step">SENSITIVITY CHECK</p><h2>How assumptions change the answer</h2></div><button class="text-btn" id="closeComparison">Close</button></div>
+              <div id="comparisonTable" class="comparison-table"></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="rangesView" class="view">
+        <div class="panel range-panel">
+          <div class="panel-heading"><div><p class="step">RANGE LIBRARY</p><h2>Range explorer</h2></div><span class="range-source" id="rangeSource">Educational baseline model</span></div>
+          <div class="range-control-bar">
+            <label>Situation<select id="rangeSituation"><option value="firstIn" selected>First in</option><option value="facingOpen">Facing an open</option><option value="facing3bet">Facing a 3-bet</option><option value="bbDefense">Big-blind defense</option><option value="sbVsBb">Small blind vs big blind</option></select></label>
+            <label>Position<select id="rangePosition" aria-label="Range position"><option selected>BTN</option><option>SB</option><option>BB</option><option>UTG</option><option>UTG+1</option><option>UTG+2</option><option>UTG+3</option><option>LJ</option><option>HJ</option><option>CO</option></select></label>
+          </div>
+          <div class="range-secondary-bar">
+            <label class="compare-toggle"><input type="checkbox" id="rangeCompareToggle"> Compare</label>
+            <div class="range-compare-controls hidden" id="rangeCompareControls"><select id="comparePosition" aria-label="Comparison position"><option>BTN</option><option>SB</option><option>BB</option><option selected>UTG</option><option>UTG+1</option><option>UTG+2</option><option>UTG+3</option><option>LJ</option><option>HJ</option><option>CO</option></select><select id="compareSituation" aria-label="Comparison situation"><option value="firstIn">First in</option><option value="facingOpen" selected>Facing an open</option><option value="facing3bet">Facing a 3-bet</option><option value="bbDefense">BB defense</option><option value="sbVsBb">SB vs BB</option></select></div>
+            <div class="range-zoom"><button type="button" id="rangeZoomOut" aria-label="Zoom range out">−</button><span>Zoom</span><button type="button" id="rangeZoomIn" aria-label="Zoom range in">＋</button></div>
+          </div>
+          <p class="range-intro" id="rangeIntro">Baseline first-in preflop model. Click any hand for its complete action mix.</p>
+          <div class="range-stats" id="rangeStats"></div>
+          <div class="range-legend"><span><i class="always"></i>Raise</span><span><i class="mix"></i>Call</span><span><i class="fold"></i>Fold</span><span class="range-frequency-note">Each cell shows total play frequency</span></div>
+          <div id="rangeMatrix" class="range-matrix"></div>
+          <div class="range-hand-detail hidden" id="rangeHandDetail">
+            <div class="range-detail-heading"><div><p class="step">HAND DETAILS</p><h3 id="rangeDetailHand">AKs</h3></div><button type="button" id="closeRangeDetail">×</button></div>
+            <p id="rangeDetailContext"></p>
+            <div id="rangeDetailActions" class="frequency-list"></div>
+            <div class="range-detail-facts"><div><small>Available combos</small><strong id="rangeDetailCombos">4</strong></div><div><small>Primary action</small><strong id="rangeDetailPrimary">Raise</strong></div><div><small>Play frequency</small><strong id="rangeDetailPlay">100%</strong></div></div>
+            <p id="rangeDetailWhy" class="range-detail-why"></p>
+            <div class="range-detail-buttons"><button type="button" id="useRangeHand">Use this hand</button><button type="button" id="practiceRangeHand">Practice this range</button><button type="button" id="compareRangeOpponent">Compare against opponent</button><button type="button" id="randomRangeHand">Random example</button></div>
+          </div>
+        </div>
+        <div class="panel benchmark-panel">
+          <div class="panel-heading"><div><p class="step">REFERENCE CHECKS</p><h2>Strategy benchmark</h2></div><button type="button" class="text-btn" id="runBenchmarks">Run bundled checks</button></div>
+          <p class="range-intro">Transparent sanity checks verify hand strength, equity bands, pot odds, and directional strategy. Importing licensed solver exports can extend this framework later.</p>
+          <div id="benchmarkResults" class="benchmark-results">No benchmark run yet.</div>
+        </div>
+      </section>
+
+      <section id="historyView" class="view">
+        <div class="panel history-panel">
+          <div class="panel-heading"><div><p class="step">LOCAL HISTORY</p><h2>Saved analyses</h2></div><button class="text-btn" id="clearHistory">Clear all</button></div>
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </section>
+
+      <section id="trainingView" class="view">
+        <div class="panel training-controls-panel">
+          <div class="panel-heading compact"><div><p class="step">HARD RANDOM CHALLENGE</p><h2>Make the best poker decision</h2><p class="heading-help">Every four hands contain one preflop, flop, turn, and river spot in random order.</p></div><div class="training-top-actions"><button class="text-btn" id="reviewMistakes">Review mistakes <span id="mistakeCount">0</span></button><button class="deal-hand-btn" id="newTrainingSpot">Deal random hand</button></div></div>
+          <div class="session-goal"><div><span id="sessionGoalText">0 of 10 hands</span><strong id="sessionGoalPercent">0%</strong></div><div class="session-goal-bar"><i id="sessionGoalBar"></i></div></div>
+        </div>
+        <div class="training-grid">
+          <div class="panel training-panel">
+            <div class="panel-heading"><div><p class="step" id="trainingModeLabel">DECISION TRAINER</p><h2>Choose the best action</h2><p class="heading-help" id="trainingPrompt">Hard spots favor closer decisions. Take as long as you need.</p></div><span class="difficulty-badge" id="trainingDifficultyBadge">Hard</span></div>
+            <div id="trainingSpot" class="training-spot poker-table"></div>
+            <div id="trainingChoices" class="training-choices"></div>
+            <div id="trainingFeedback" class="training-feedback hidden"></div>
+          </div>
+          <div class="panel training-score-panel"><p class="step">YOUR PROGRESS</p><h2 id="trainingScore">0 pts</h2><p id="trainingStreak">Current streak: 0</p><div class="training-metrics"><div><small>Average score</small><strong id="trainingAverageScore">0</strong></div><div><small>Estimated EV loss</small><strong id="trainingEvLoss">0.0</strong></div><div><small>Accuracy</small><strong id="trainingAccuracy">0%</strong></div><div><small>Best streak</small><strong id="trainingBest">0</strong></div></div><div class="training-breakdown"><div class="breakdown-heading"><h3>Performance by challenge</h3></div><div id="trainingBreakdown"></div></div><div class="training-achievements"><h3>Achievements</h3><div id="trainingAchievements"></div></div><button class="ghost-btn restart-training-btn" id="resetTraining">Restart game &amp; progress</button></div>
+        </div>
+        <div class="panel last-training-review-panel hidden" id="lastTrainingReviewPanel" role="dialog" aria-label="Answer review" aria-live="polite"><div class="panel-heading compact"><div><p class="step">LAST DECISION</p><h2>Answer review</h2></div><button type="button" class="text-btn" id="closeLastTrainingReview">Close</button></div><div id="lastTrainingReview" class="last-training-review"></div></div>
+        <div class="panel training-games-panel">
+          <div class="panel-heading compact"><div><p class="step">PAST GAMES</p><h2>Your game scores</h2><p class="heading-help">A game is saved after 10 hands or whenever you restart.</p></div><button class="text-btn" id="clearTrainingGames">Clear past games</button></div>
+          <div class="training-games-list" id="trainingGamesList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="card-picker-backdrop hidden" id="cardPicker" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+    <div class="card-picker-panel">
+      <div class="picker-heading">
+        <div><p class="step">CHOOSE A CARD</p><h2 id="pickerTitle">Select rank and suit</h2></div>
+        <button type="button" id="closePicker" aria-label="Close card picker">×</button>
+      </div>
+      <div class="suit-guide"><span class="black-suit">♠ Spades</span><span class="red-suit">♥ Hearts</span><span class="red-suit">♦ Diamonds</span><span class="black-suit">♣ Clubs</span></div>
+      <div class="picker-grid" id="pickerGrid"></div>
+      <button type="button" class="clear-card-btn" id="clearCard">Clear this card</button>
+    </div>
+  </div>
+  <div class="toast" id="toast">Summary copied</div>
+  <div class="card-picker-backdrop hidden" id="rangeEditor" role="dialog" aria-modal="true" aria-labelledby="rangeEditorTitle">
+    <div class="range-editor-panel">
+      <div class="picker-heading"><div><p class="step">OPPONENT COMBOS</p><h2 id="rangeEditorTitle">Edit exact range</h2></div><button type="button" id="closeRangeEditor" aria-label="Close range editor">×</button></div>
+      <p class="range-editor-help">Click hands to include or exclude them. Empty selection uses the opponent-style preset.</p>
+      <div class="range-editor-toolbar"><button type="button" data-range-preset="tight">Tight</button><button type="button" data-range-preset="standard">Standard</button><button type="button" data-range-preset="loose">Loose</button><button type="button" data-range-preset="all">All</button><button type="button" data-range-preset="reset">Use preset</button></div>
+      <div id="customRangeMatrix" class="range-matrix editable-range"></div>
+      <button type="button" class="analyze-btn range-done" id="saveRangeBtn"><span>Use this range</span><span>✓</span></button>
+    </div>
+  </div>
+  <div class="card-picker-backdrop hidden" id="historyImporter" role="dialog" aria-modal="true" aria-labelledby="historyImporterTitle">
+    <div class="import-panel">
+      <div class="picker-heading"><div><p class="step">HAND HISTORY</p><h2 id="historyImporterTitle">Paste a hand history</h2></div><button type="button" id="closeHistoryImporter" aria-label="Close hand-history importer">×</button></div>
+      <textarea id="historyText" placeholder="Paste PokerStars, GGPoker, or a plain-text hand history here…"></textarea>
+      <p id="importMessage" class="validation"></p>
+      <button type="button" class="analyze-btn" id="parseHistoryBtn"><span>Import hand</span><span>→</span></button>
+    </div>
+  </div>
+  <div class="card-picker-backdrop hidden" id="savedSpotDetails" role="dialog" aria-modal="true" aria-labelledby="savedSpotTitle">
+    <div class="saved-spot-panel">
+      <div class="picker-heading"><div><p class="step">SAVED HAND REVIEW</p><h2 id="savedSpotTitle">Past hand</h2></div><button type="button" id="closeSavedSpot" aria-label="Close saved-hand review">×</button></div>
+      <div id="savedSpotCards" class="saved-spot-cards"></div>
+      <div class="saved-verdict"><small>What you should have done</small><strong id="savedSpotAction">—</strong><p id="savedSpotExplanation"></p></div>
+      <div id="savedSpotPercentages" class="frequency-list"></div>
+      <div class="saved-spot-stats">
+        <div><small>Equity</small><strong id="savedSpotEquity">—</strong></div>
+        <div><small>Needed to call</small><strong id="savedSpotRequired">—</strong></div>
+        <div><small>Call EV</small><strong id="savedSpotEv">—</strong></div>
+        <div><small>Suggested size</small><strong id="savedSpotSizing">—</strong></div>
+      </div>
+      <button type="button" class="analyze-btn" id="replaySavedSpot"><span>Open this hand in the decision lab</span><span>→</span></button>
+    </div>
+  </div>
+  <script src="poker-engine.js?v=20260811-14"></script>
+  <script src="hand-history.js?v=20260811-14"></script>
+  <script src="app.js?v=20260811-14"></script>
+</body>
+</html>
